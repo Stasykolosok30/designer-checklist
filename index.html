@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designer task checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#0B8931; --ink:#1A1A1C; --muted:#3D3D3F;
+    --line:#E7E7E7; --panel:#F9F9F9; --badge:#F0F1F0;
+    --bar-bg:#ECECEC;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:#fff;}
+  body{
+    font-family:"Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink); font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:32px 22px 80px;}
+
+  /* header */
+  h1{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px;}
+  .intro{color:var(--muted);font-size:15px;margin:0 0 6px;max-width:96%;}
+  .intro strong{font-weight:500;color:var(--ink);}
+
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 8px;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .seg button{border:0;background:#fff;color:var(--muted);font:inherit;font-size:13px;font-weight:500;
+    padding:6px 14px;cursor:pointer;}
+  .seg button.active{background:var(--accent);color:#fff;}
+  .reset{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--muted);
+    font:inherit;font-size:13px;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;}
+  .reset:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* overall progress */
+  .overall{margin:14px 0 6px;}
+  .overall .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .overall .lbl{font-size:13px;font-weight:600;color:var(--ink);}
+  .overall .pct{font-size:13px;color:var(--muted);}
+  .track{height:8px;border-radius:6px;background:var(--bar-bg);overflow:hidden;}
+  .fill{height:100%;background:var(--accent);width:0;transition:width .25s ease;}
+
+  /* stage */
+  .stage{margin-top:26px;}
+  .stage-head{display:flex;align-items:flex-start;gap:10px;line-height:1.1;
+    padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:12px;}
+  .stage-num{font-weight:600;font-size:24px;color:#A6A6A8;flex:0 0 auto;}
+  .stage-title{font-weight:600;font-size:24px;letter-spacing:-.01em;flex:1;}
+  .stage-meta{flex:0 0 auto;text-align:right;margin-top:4px;min-width:96px;}
+  .stage-days{font-size:13px;color:var(--muted);white-space:nowrap;}
+  .stage-count{font-size:12px;color:var(--muted);margin-top:2px;}
+  .stack{height:5px;border-radius:4px;background:var(--bar-bg);overflow:hidden;margin-top:4px;}
+  .stack .f{height:100%;background:var(--accent);width:0;transition:width .25s ease;}
+
+  .sublabel{font-weight:600;font-size:22px;letter-spacing:-.01em;margin:16px 0 8px;}
+
+  .note{background:var(--panel);border-left:3px solid var(--accent);border-radius:4px;
+    padding:9px 12px;margin:8px 0;font-size:13px;color:var(--muted);}
+
+  ul{list-style:none;margin:0;padding:0;}
+  li{display:flex;align-items:flex-start;gap:10px;margin:2px 0;padding:5px 6px;border-radius:8px;cursor:pointer;}
+  li:hover{background:#fafafa;}
+  .box{flex:0 0 auto;width:19px;height:21px;display:flex;align-items:center;justify-content:center;}
+  .box svg{display:block;}
+  .cbx{width:17px;height:17px;border:1.6px solid var(--ink);border-radius:5px;
+    display:flex;align-items:center;justify-content:center;transition:all .12s ease;}
+  li.done-item .cbx{background:var(--accent);border-color:var(--accent);}
+  .cbx .chk{width:11px;height:11px;opacity:0;transform:scale(.6);transition:all .12s ease;}
+  li.done-item .cbx .chk{opacity:1;transform:scale(1);}
+  .txt{flex:1;padding-top:1px;}
+  .txt b{font-weight:500;}
+  li.done-item .txt{color:#9a9a9c;}
+  li.done-item .txt b{color:#9a9a9c;}
+  li.done-item .txt .tail{color:#c0c0c2;}
+  .tail{color:var(--muted);}
+
+  .owner{display:inline-block;background:var(--badge);color:var(--accent);font-weight:500;
+    font-size:11px;line-height:1;padding:4px 11px;border-radius:6px;white-space:nowrap;margin-left:3px;
+    vertical-align:middle;}
+  .owner .cal{vertical-align:-1.5px;margin-right:5px;}
+  li.done-item .owner{opacity:.45;}
+
+  .done{margin:10px 0 0;padding:9px 12px;background:var(--panel);border-radius:4px;font-size:13px;}
+  .done b{color:var(--accent);font-weight:600;}
+  li.done-item .done{}
+
+  @media (max-width:520px){
+    h1{font-size:30px;} .stage-title,.stage-num{font-size:20px;} .sublabel{font-size:18px;}
+    .wrap{padding:22px 16px 60px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1"></h1>
+  <div id="introBox"></div>
+
+  <div class="toolbar">
+    <button class="reset" onclick="resetAll()" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="overall">
+    <div class="row"><span class="lbl" id="ovLbl"></span><span class="pct" id="ovPct">0%</span></div>
+    <div class="track"><div class="fill" id="ovFill"></div></div>
+  </div>
+
+  <div id="stages"></div>
+</div>
+
+<script>
+const CAL = '<svg class="cal" viewBox="0 0 14 14" width="10" height="10" fill="none" stroke="#0B8931" stroke-width="1.3" stroke-linecap="round"><rect x="1.6" y="2.8" width="10.8" height="9.6" rx="2"/><line x1="1.6" y1="5.6" x2="12.4" y2="5.6"/><line x1="4.6" y1="1.2" x2="4.6" y2="3.6"/><line x1="9.4" y1="1.2" x2="9.4" y2="3.6"/></svg>';
+const CHK = '<svg class="chk" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 L5 8.6 L9.6 3.4"/></svg>';
+
+// item: [action, tail, owner]  owner: '' | 'designer' | 'pm'
+const DATA = {
+  ru: {
+    h1: "Чек-лист задачи для дизайнера",
+    intro: [
+      'Гибкий чек-лист на полную задачу. Это основа, а не строгое правило — <strong>порядок пунктов может быть разным, а шаги и сроки меняются</strong> в зависимости от типа задачи.',
+      'Сроки здесь — для средней/сложной задачи (например, редизайн флоу). Для задачи проще и меньше — уменьшаем шаги и сроки пропорционально.'
+    ],
+    overall: "Общий прогресс",
+    reset: "Сбросить",
+    doneLabel: "Готово, когда:",
+    ownerText: {designer:"организует дизайнер", pm:"организует ПМ"},
+    stages: [
+      {num:1,title:"Research &amp; Discovery",days:"~2 дня",blocks:[
+        {items:[
+          ["Изучить задачу в ClickUp","дизайн-задача, ПМ-эпик на фичу, спецификации",""],
+          ["Посмотреть, как работает сейчас","Mobile App и Client Portal",""],
+          ["Отметить ограничения","платформы (iOS, Android), вид профиля (business, card user, payroll, WL), дизайн-система, существующие компоненты, технические ограничения",""],
+          ["Записать открытые вопросы","",""],
+          ["Сформулировать problem statement","для кого, что решает, критерий успеха",""],
+          ["Провести kickoff","с лидом и ПМ согласовать скоуп, направление; при необходимости позвать разработку и QA за доп. информацией","designer"],
+          ["Записать заметку в ClickUp","если появились новые детали",""]
+        ]}
+      ],done:"задача понятна, скоуп согласован на kickoff."},
+
+      {num:2,title:"Wireframes &amp; Flow",days:"~5 дней",blocks:[
+        {items:[
+          ["Собрать референсы","посмотреть, как работают похожие фичи; логику, не визуал",""],
+          ["Продумать UX","сценарии, переходы, крайние случаи, удобство для пользователя",""],
+          ["Собрать весь флоу","все экраны и состояния (пусто, загрузка, ошибка, успех)",""],
+          ["Согласовать логику","обсудить флоу с лидом и ПМ","designer"],
+          ["Dev sync","проверить, что флоу реализуем, до UI","pm"]
+        ]}
+      ],done:"флоу собран, логика согласована, дев подтвердил реализуемость."},
+
+      {num:3,title:"UI Design",days:"~9 дней",blocks:[
+        {sublabel:"Найти концепт",items:[
+          ["Собрать UI-референсы","много сильных, пробовать смелые идеи",""],
+          ["Набросать варианты концепта","несколько, чтобы было из чего выбрать",""],
+          ["Internal review концепта","с лидом и командой выбрать финальный","designer"],
+          ["Провести user testing UI","на небольшой группе внутри компании, если задача того требует",""]
+        ]},
+        {sublabel:"Собрать UI",items:[
+          ["Отрисовать все экраны и флоу","в выбранном концепте",""],
+          ["Собрать на дизайн-системе","компоненты, токены, отступы; компоненты одинаковые на всех экранах",""]
+        ]},
+        {note:"Редизайн: новые компоненты собираем сразу в файле Components — в отдельной секции «In progress». После апрува нужное остаётся, лишнее убираем. Так не переносим потом и не делаем двойную работу.",items:[
+          ["Закрыть все состояния","пусто, загрузка, ошибка, успех",""],
+          ["Проверить версии под платформы","iOS 26, iOS 18, Android",""],
+          ["Подготовить адаптивы","",""],
+          ["Собрать AI-прототип","для сложных экранов и взаимодействий",""]
+        ]},
+        {sublabel:"Internal review (PM, Head, Lead)",items:[
+          ["Почистить файл","убрать всё лишнее, чтобы по файлу было легко провести ревью",""],
+          ["Подготовить короткий разбор","задача, флоу, ключевые экраны; «почему»",""],
+          ["Показать команде","ПМ, лид, хэд дизайна; члены дизайн-команды — по желанию","designer"],
+          ["Собрать фидбек","согласовать правки, записать саммари в ClickUp",""],
+          ["Внести правки","если необходимо",""],
+          ["Запрос на проверку текста","отдать тексты ПМ",""]
+        ]},
+        {sublabel:"Dev sync",items:[
+          ["Провести дев по компонентам","в основном по новым","pm"],
+          ["Проверить реализуемость UI","подтвердить переходы и анимацию",""]
+        ]}
+      ],done:"все согласны с дизайном, dev sync пройден и правки внесены."},
+
+      {num:4,title:"Stakeholder Review (PM, R&amp;D heads, board members)",days:"~1–3 дня",blocks:[
+        {items:[
+          ["Подготовиться к презентации","знать «почему», быть готовым защитить",""],
+          ["Презентовать и защитить","дизайнер ведёт, лид на поддержке; порядок зависит от задачи — чаще сначала экраны и решения, потом флоу, кейсы, логика","pm"],
+          ["Собрать фидбек","согласовать правки, записать саммари в ClickUp",""],
+          ["Внести правки","если необходимо",""],
+          ["Письмо борде","когда получили апрув от R&amp;D, ПМ отправляет ссылки","pm"]
+        ]}
+      ],done:"апрув от борды."},
+
+      {num:5,title:"Handoff",days:"~2 дня",blocks:[
+        {items:[
+          ["Подготовить файл","почистить (убрать заметки с объяснением решений, оставить нужные разработке спеки); спеки, флоу и материалы в одном месте; экраны названы, состояния подписаны; всё на месте",""],
+          ["Залинковать в задачу","ссылка на Figma и материалы в низ своей задачи",""],
+          ["Dev handoff","презентовать решение всем разработчикам, ответить на вопросы","pm"],
+          ["Перевести задачу в Done","",""]
+        ]}
+      ],done:"файл готов и залинкован, dev handoff проведён, задача в Done."}
+    ]
+  },
+
+  en: {
+    h1: "Designer task checklist",
+    intro: [
+      'A flexible checklist for a full design task. It is a base, not a strict rule — <strong>the order of steps can change, and the steps and days shift</strong> with the type of task.',
+      'The days here are for a medium or hard task (for example, a redesign flow). For a smaller or simpler task, we scale the steps and days down.'
+    ],
+    overall: "Overall progress",
+    reset: "Reset",
+    doneLabel: "Done when:",
+    ownerText: {designer:"run by designer", pm:"run by PM"},
+    stages: [
+      {num:1,title:"Research &amp; Discovery",days:"~2 days",blocks:[
+        {items:[
+          ["Review the task in ClickUp","design task, PM feature epic, specs",""],
+          ["See how it works now","Mobile App and Client Portal",""],
+          ["Note the limits","platforms (iOS, Android), profile type (business, card user, payroll, WL), design system, existing components, technical limits",""],
+          ["Write down open questions","",""],
+          ["Write the problem statement","who it is for, what it solves, the success criteria",""],
+          ["Run a kickoff","agree the scope and direction with the lead and PM; if needed, invite dev and QA for extra info","designer"],
+          ["Add a note in ClickUp","if new details came up",""]
+        ]}
+      ],done:"the task is clear and the scope is agreed at the kickoff."},
+
+      {num:2,title:"Wireframes &amp; Flow",days:"~5 days",blocks:[
+        {items:[
+          ["Collect references","see how similar features work; the logic, not the visuals",""],
+          ["Think through UX","scenarios, transitions, edge cases, ease of use",""],
+          ["Build the full flow","all screens and states (empty, loading, error, success)",""],
+          ["Agree the logic","discuss the flow with the lead and PM","designer"],
+          ["Dev sync","check the flow can be built, before UI","pm"],
+          ["Run user testing","with a small group inside the company, if the task needs it",""]
+        ]}
+      ],done:"the flow is built, the logic is agreed, and dev confirms it can be built."},
+
+      {num:3,title:"UI Design",days:"~9 days",blocks:[
+        {sublabel:"Find the concept",items:[
+          ["Collect UI references","many strong ones, try bold ideas",""],
+          ["Sketch concept options","a few, so there is a choice",""],
+          ["Internal review of the concept","pick the final one with the lead and team","designer"],
+          ["Run UI user testing","with a small group inside the company, if the task needs it",""]
+        ]},
+        {sublabel:"Build the UI",items:[
+          ["Draw all screens and the flow","in the chosen concept",""],
+          ["Build on the design system","components, tokens, spacing; same components on all screens",""]
+        ]},
+        {note:"Redesign: build new components right in the Components file — in a separate «In progress» section. After approval, keep what is needed and remove the rest. This way we don't move them later and avoid double work.",items:[
+          ["Cover all states","empty, loading, error, success",""],
+          ["Check platform versions","iOS 26, iOS 18, Android",""],
+          ["Prepare responsive layouts","",""],
+          ["Build an AI prototype","for complex screens and interactions",""]
+        ]},
+        {sublabel:"Internal review (PM, Head, Lead)",items:[
+          ["Clean the file","remove everything extra, so the review is easy",""],
+          ["Prepare a short walkthrough","task, flow, key screens; the «why»",""],
+          ["Show the team","PM, lead, head of design; design team members — optional","designer"],
+          ["Collect feedback","agree changes, write a summary in ClickUp",""],
+          ["Make changes","if needed",""],
+          ["Ask to check the copy","give the texts to the PM",""]
+        ]},
+        {sublabel:"Dev sync",items:[
+          ["Walk dev through the components","mostly the new ones","pm"],
+          ["Check the UI can be built","confirm transitions and animation",""]
+        ]}
+      ],done:"everyone agrees with the design, the dev sync is done, and changes are made."},
+
+      {num:4,title:"Stakeholder Review (PM, R&amp;D heads, board members)",days:"~1–3 days",blocks:[
+        {items:[
+          ["Get ready to present","know the «why», be ready to defend it",""],
+          ["Present and defend","the designer leads, the lead supports; the order depends on the task — often screens and decisions first, then flow, cases, logic","pm"],
+          ["Collect feedback","agree changes, write a summary in ClickUp",""],
+          ["Make changes","if needed",""],
+          ["Email to the board","once R&amp;D approves, the PM sends the links","pm"]
+        ]}
+      ],done:"the board approves."},
+
+      {num:5,title:"Handoff",days:"~2 days",blocks:[
+        {items:[
+          ["Prepare the file","clean it (remove notes that explain decisions, keep the specs dev needs); specs, flow, and materials in one place; screens named, states labeled; everything in place",""],
+          ["Link it in the task","add the Figma link and materials at the bottom of the task",""],
+          ["Dev handoff","present the solution to all developers, answer questions","pm"],
+          ["Move the task to Done","",""]
+        ]}
+      ],done:"the file is ready and linked, the dev handoff is done, and the task is in Done."}
+    ]
+  }
+};
+
+let lang = 'en';
+const checked = new Set();   // ids like "s3-b2-i1" — positional
+
+function idFor(s,b,i){return `s${s}-b${b}-i${i}`;}
+
+function ownerHTML(owner){
+  if(!owner) return '';
+  const t = DATA[lang].ownerText[owner];
+  return ` <span class="owner">${CAL}${t}</span>`;
+}
+
+function render(){
+  const d = DATA[lang];
+  document.documentElement.lang = lang;
+  document.getElementById('h1').textContent = d.h1;
+  document.getElementById('introBox').innerHTML =
+    d.intro.map(p=>`<p class="intro">${p}</p>`).join('');
+  document.getElementById('ovLbl').textContent = d.overall;
+  document.getElementById('resetBtn').textContent = d.reset;
+
+  const root = document.getElementById('stages');
+  root.innerHTML = '';
+  d.stages.forEach((st,si)=>{
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    let html = `<div class="stage-head">
+        <span class="stage-num">${st.num}</span>
+        <span class="stage-title">${st.title}</span>
+      </div>`;
+    st.blocks.forEach((bl,bi)=>{
+      if(bl.sublabel) html += `<div class="sublabel">${bl.sublabel}</div>`;
+      if(bl.note) html += `<div class="note">${bl.note}</div>`;
+      html += '<ul>';
+      bl.items.forEach((it,ii)=>{
+        const id = idFor(si,bi,ii);
+        const on = checked.has(id) ? ' done-item':'';
+        html += `<li class="${on.trim()}" data-id="${id}" onclick="toggle('${id}')">
+          <span class="box"><span class="cbx">${CHK}</span></span>
+          <span class="txt"><b>${it[0]}</b>${it[1]?` <span class="tail">— ${it[1]}</span>`:''}${ownerHTML(it[2])}</span>
+        </li>`;
+      });
+      html += '</ul>';
+    });
+    html += `<div class="done"><b>${d.doneLabel}</b> ${st.done}</div>`;
+    stage.innerHTML = html;
+    root.appendChild(stage);
+  });
+  updateProgress();
+}
+
+function toggle(id){
+  if(checked.has(id)) checked.delete(id); else checked.add(id);
+  const li = document.querySelector(`li[data-id="${id}"]`);
+  if(li) li.classList.toggle('done-item', checked.has(id));
+  updateProgress();
+}
+
+function counts(){
+  const d = DATA[lang];
+  let total=0, done=0; const per=[];
+  d.stages.forEach((st,si)=>{
+    let t=0,c=0;
+    st.blocks.forEach((bl,bi)=>bl.items.forEach((it,ii)=>{
+      t++; total++;
+      if(checked.has(idFor(si,bi,ii))){c++;done++;}
+    }));
+    per.push([c,t]);
+  });
+  return {total,done,per};
+}
+
+function updateProgress(){
+  const {total,done} = counts();
+  const pct = total? Math.round(done/total*100):0;
+  document.getElementById('ovFill').style.width = pct+'%';
+  document.getElementById('ovPct').textContent = `${done}/${total} · ${pct}%`;
+}
+
+function setLang(l){ lang=l; render(); }
+function resetAll(){ checked.clear(); render(); }
+
+render();
+</script>
+</body>
+</html>
